@@ -21,8 +21,11 @@ public class Controller3D {
     private boolean perspective = true;
     private int lastX = 0, lastY = 0;
     private double mouseSensitivity = 0.005;
-    private Solid axisX, axisY, axisZ, arrow, curve, cube;
+    private Solid axisX, axisY, axisZ, arrow, curve, cube, kuzel;
     private List<Solid> solids;
+    private List<Solid> axisLines;
+    private int activeSolidIndex = 0;
+    private Solid gizmoX, gizmoY, gizmoZ;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -50,7 +53,12 @@ public class Controller3D {
         arrow = new Arrow();
         curve = new CurveBezier();
         cube = new Cube();
-        solids = List.of(axisX, axisY, axisZ, arrow, curve, cube);
+        kuzel = new Kuzel();
+        axisLines = List.of(axisX, axisY, axisZ);
+        solids = List.of(arrow, curve, cube, kuzel);
+        gizmoX = new AxisX();
+        gizmoY = new AxisY();
+        gizmoZ = new AxisZ();
 
         initListeners();
         drawScene();
@@ -107,6 +115,10 @@ public class Controller3D {
                         perspective = !perspective;
                         setProjection();
                         break;
+                    case KeyEvent.VK_SPACE:
+                        activeSolidIndex = (activeSolidIndex + 1) % solids.size();
+                        setActiveSolid();
+                        break;
                 }
                 drawScene();
             }
@@ -138,14 +150,19 @@ public class Controller3D {
         arrow.setModel(new Mat4RotX(Math.toRadians(25)));
         arrow.setModel(new Mat4RotY(Math.toRadians(25)));
         arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
-
-        cube.setColor(0x0000ff);
         cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
+        kuzel.setModel(new Mat4Transl(0, 0, 0.5));
+
+        setActiveSolid();
+        Solid active = solids.get(activeSolidIndex);
+        renderGizmo(active);
 
         for (Solid solid : solids) {
             renderer.render(solid);
         }
-
+        for (Solid solid : axisLines) {
+            renderer.render(solid);
+        }
         panel.repaint();
     }
 
@@ -160,4 +177,24 @@ public class Controller3D {
         renderer.setProj(proj);
     }
 
+    private void setActiveSolid() {
+        solids.get(activeSolidIndex).setColor(0xffff00);
+        for (int i = 0; i < solids.size(); i++) {
+            if (i != activeSolidIndex) {
+                solids.get(i).setColor(0xffffff);
+            }
+        }
+    }
+
+    private void renderGizmo(Solid active) {
+        Vec3D c = active.centerOf();
+        Mat4 gizmo = new Mat4Scale(0.3)
+                .mul(new Mat4Transl(c.getX(), c.getY(), c.getZ()))
+                .mul(active.getModel());
+
+        for (Solid axis : List.of(gizmoX, gizmoY, gizmoZ)) {
+            axis.setModel(gizmo);
+            renderer.render(axis);
+        }
+    }
 }
