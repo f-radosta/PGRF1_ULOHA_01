@@ -25,7 +25,7 @@ public class Controller3D {
     private boolean perspective = true;
     private int lastX = 0, lastY = 0;
     private double mouseSensitivity = 0.005;
-    private Solid axisX, axisY, axisZ, arrow, curve, cube, kuzel;
+    private Solid axisX, axisY, axisZ, arrow, curve, cube, kuzel, torus;
     private List<Solid> solids;
     private List<Solid> axisLines;
     private int activeSolidIndex = 0;
@@ -60,8 +60,9 @@ public class Controller3D {
         curve = new CurveBezier();
         cube = new Cube();
         kuzel = new Kuzel();
+        torus = new Torus();
         axisLines = List.of(axisX, axisY, axisZ);
-        solids = List.of(arrow, curve, cube, kuzel);
+        solids = List.of(arrow, curve, cube, kuzel, torus);
         gizmoX = new AxisX();
         gizmoY = new AxisY();
         gizmoZ = new AxisZ();
@@ -168,6 +169,7 @@ public class Controller3D {
         arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
         cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
         kuzel.setModel(new Mat4Transl(0, 0, 0.5));
+        torus.setModel(new Mat4Transl(-1, 1, 0));
     }
 
     private void setProjection() {

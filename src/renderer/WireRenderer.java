@@ -34,8 +34,10 @@ public class WireRenderer {
             // Point B
             Point3D pB = solid.getVb().get(indexB).mul(mvp);
 
-            // TODO: orezani
-
+            // Orezani
+            if (!inClip(pA) || !inClip(pB)) {
+                continue;
+            }
 
             // Dehomogenizace
             Vec3D vA = ndcToWindow(pA.mul(1 / pA.getW()).ignoreW());
@@ -69,5 +71,13 @@ public class WireRenderer {
 
     public void setProj(Mat4 proj) {
         this.proj = proj;
+    }
+
+    private boolean inClip(Point3D p) {
+        double w = p.getW();
+        return w > 0
+                && p.getX() >= -w && p.getX() <= w
+                && p.getY() >= -w && p.getY() <= w
+                && p.getZ() >= 0 && p.getZ() <= w;
     }
 }
