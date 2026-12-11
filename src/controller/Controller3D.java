@@ -6,6 +6,10 @@ import renderer.WireRenderer;
 import solid.*;
 import transforms.*;
 import view.Panel;
+
+import javax.swing.*;
+import javax.swing.event.ChangeListener;
+import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -26,6 +30,8 @@ public class Controller3D {
     private List<Solid> axisLines;
     private int activeSolidIndex = 0;
     private Solid gizmoX, gizmoY, gizmoZ;
+    private JSlider tx, ty, tz, rx, ry, rz, scale;
+    private JCheckBox perspectiveBox;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -60,6 +66,8 @@ public class Controller3D {
         gizmoY = new AxisY();
         gizmoZ = new AxisZ();
 
+        initScene();
+        initControls();
         initListeners();
         drawScene();
     }
@@ -70,6 +78,7 @@ public class Controller3D {
             public void mousePressed(MouseEvent e) {
                 lastX = e.getX();
                 lastY = e.getY();
+                panel.requestFocusInWindow();
 
                 drawScene();
             }
@@ -112,8 +121,7 @@ public class Controller3D {
                         renderer.setView(camera.getViewMatrix());
                         break;
                     case KeyEvent.VK_P:
-                        perspective = !perspective;
-                        setProjection();
+                        perspectiveBox.setSelected(!perspectiveBox.isSelected());
                         break;
                     case KeyEvent.VK_SPACE:
                         activeSolidIndex = (activeSolidIndex + 1) % solids.size();
@@ -140,18 +148,8 @@ public class Controller3D {
         });
     }
 
-    private void reset() {
-
-    }
-
     private void drawScene() {
         panel.getRaster().clear();
-
-        arrow.setModel(new Mat4RotX(Math.toRadians(25)));
-        arrow.setModel(new Mat4RotY(Math.toRadians(25)));
-        arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
-        cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
-        kuzel.setModel(new Mat4Transl(0, 0, 0.5));
 
         setActiveSolid();
         Solid active = solids.get(activeSolidIndex);
@@ -164,6 +162,12 @@ public class Controller3D {
             renderer.render(solid);
         }
         panel.repaint();
+    }
+
+    private void initScene() {
+        arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
+        cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
+        kuzel.setModel(new Mat4Transl(0, 0, 0.5));
     }
 
     private void setProjection() {
@@ -197,4 +201,68 @@ public class Controller3D {
             renderer.render(axis);
         }
     }
+
+    private void initControls() {
+        JPanel controls = new JPanel();
+        controls.setLayout(new BoxLayout(controls, BoxLayout.Y_AXIS));
+        controls.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        controls.setFocusable(false);
+
+        tx = addSlider(controls, "Translace X", -100, 100, 0);
+        ty = addSlider(controls, "Translace Y", -100, 100, 0);
+        tz = addSlider(controls, "Translace Z", -100, 100, 0);
+        rx = addSlider(controls, "Rotace X", -180, 180, 0);
+        ry = addSlider(controls, "Rotace Y", -180, 180, 0);
+        rz = addSlider(controls, "Rotace Z", -180, 180, 0);
+        scale = addSlider(controls, "Scale", 10, 300, 100);
+
+        perspectiveBox = new JCheckBox("Perspektiva", perspective);
+        perspectiveBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        perspectiveBox.setFocusable(false);
+        controls.add(perspectiveBox);
+
+        ChangeListener listener = e -> {
+            applyActiveTransform();
+            drawScene();
+        };
+        for (JSlider slider : List.of(tx, ty, tz, rx, ry, rz, scale)) {
+            slider.addChangeListener(listener);
+        }
+        perspectiveBox.addItemListener(e -> {
+            perspective = perspectiveBox.isSelected();
+            setProjection();
+            drawScene();
+        });
+
+        panel.getParent().add(controls, BorderLayout.EAST);
+        SwingUtilities.getWindowAncestor(panel).pack();
+        panel.requestFocusInWindow();
+    }
+
+    private JSlider addSlider(JPanel controls, String label, int min, int max, int value) {
+        JLabel jLabel = new JLabel(label);
+        jLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        controls.add(jLabel);
+
+        JSlider slider = new JSlider(min, max, value);
+        slider.setAlignmentX(Component.LEFT_ALIGNMENT);
+        slider.setFocusable(false);
+        slider.setMaximumSize(new Dimension(220, slider.getPreferredSize().height));
+        controls.add(slider);
+        return slider;
+    }
+
+    private void applyActiveTransform() {
+        Solid active = solids.get(activeSolidIndex);
+        Vec3D c = active.centerOf();
+        active.setModel(new Mat4Transl(-c.getX(), -c.getY(), -c.getZ())
+                .mul(new Mat4Scale(scale.getValue() / 100.0))
+                .mul(new Mat4RotXYZ(
+                        Math.toRadians(rx.getValue()),
+                        Math.toRadians(ry.getValue()),
+                        Math.toRadians(rz.getValue())))
+                .mul(new Mat4Transl(c.getX(), c.getY(), c.getZ()))
+                .mul(new Mat4Transl(tx.getValue() / 100.0, ty.getValue() / 100.0, tz.getValue() / 100.0)));
+    }
+
 }
