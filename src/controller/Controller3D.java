@@ -18,6 +18,9 @@ public class Controller3D {
     private WireRenderer renderer;
     private Camera camera;
     private Mat4 proj;
+    private boolean perspective = true;
+    private int lastX = 0, lastY = 0;
+    private double mouseSensitivity = 0.005;
     private Solid axisX, axisY, axisZ, arrow, curve, cube;
     private List<Solid> solids;
 
@@ -38,15 +41,7 @@ public class Controller3D {
         // predam view matici rendereru
         renderer.setView(camera.getViewMatrix());
 
-        proj = new Mat4PerspRH(
-                Math.toRadians(90),
-                panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
-                0.1,
-                100
-        );
-
-        //predam matici rendereru
-        renderer.setProj(proj);
+        setProjection();
 
         // Solids
         axisX = new AxisX();
@@ -65,51 +60,71 @@ public class Controller3D {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-
-                drawScene();
-            }
-
-            @Override
-            public void mouseReleased(MouseEvent e) {
+                lastX = e.getX();
+                lastY = e.getY();
 
                 drawScene();
             }
         });
 
-//        panel.addMouseMotionListener(new MouseAdapter() {
-//            @Override
-//            public void mouseDragged(MouseEvent e) {
-//
-//            }
-//        });
-//
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_W) {
-                    camera = camera.forward(0.5);
-                    renderer.setView(camera.getViewMatrix());
+                switch (e.getKeyCode()) {
+                    case KeyEvent.VK_W:
+                        camera = camera.forward(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_A:
+                        camera = camera.left(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_S:
+                        camera = camera.backward(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_D:
+                        camera = camera.right(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_SHIFT:
+                        camera = camera.up(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_CONTROL:
+                        camera = camera.down(0.25);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_Q:
+                        camera = camera.addAzimuth(0.1);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_E:
+                        camera = camera.addAzimuth(-0.1);
+                        renderer.setView(camera.getViewMatrix());
+                        break;
+                    case KeyEvent.VK_P:
+                        perspective = !perspective;
+                        setProjection();
+                        break;
                 }
-                if (e.getKeyCode() == KeyEvent.VK_A) {
-                    camera = camera.left(0.5);
-                    renderer.setView(camera.getViewMatrix());
-                }
-                if (e.getKeyCode() == KeyEvent.VK_S) {
-                    camera = camera.backward(0.5);
-                    renderer.setView(camera.getViewMatrix());
-                }
-                if (e.getKeyCode() == KeyEvent.VK_D) {
-                    camera = camera.right(0.5);
-                    renderer.setView(camera.getViewMatrix());
-                }
-
                 drawScene();
             }
+        });
 
-//            @Override
-//            public void keyReleased(KeyEvent e) {
-//
-//            }
+        panel.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = e.getX() - lastX;
+                int dy = e.getY() - lastY;
+                lastX = e.getX();
+                lastY = e.getY();
+
+                camera = camera.addAzimuth(-dx * mouseSensitivity)
+                            .addZenith(-dy * mouseSensitivity);
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
+            }
         });
     }
 
@@ -132,6 +147,17 @@ public class Controller3D {
         }
 
         panel.repaint();
+    }
+
+    private void setProjection() {
+        double k = panel.getRaster().getHeight() / (double) panel.getRaster().getWidth();
+        if (perspective) {
+            proj = new Mat4PerspRH(Math.toRadians(90), k, 0.1, 100);
+        } else {
+            double w = 4;
+            proj = new Mat4OrthoRH(w, w * k, 0.1, 100);
+        }
+        renderer.setProj(proj);
     }
 
 }
