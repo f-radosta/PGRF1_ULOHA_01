@@ -10,19 +10,16 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
-
     private LineRasterizer lr;
-    //private Arrow arrow;
     private WireRenderer renderer;
-
-    private Solid axisX, axisY, axisZ, arrow, curve;
-
     private Camera camera;
-
     private Mat4 proj;
+    private Solid axisX, axisY, axisZ, arrow, curve, cube;
+    private List<Solid> solids;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -44,8 +41,8 @@ public class Controller3D {
         proj = new Mat4PerspRH(
                 Math.toRadians(90),
                 panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
-        0.1,
-        100
+                0.1,
+                100
         );
 
         //predam matici rendereru
@@ -57,6 +54,8 @@ public class Controller3D {
         axisZ = new AxisZ();
         arrow = new Arrow();
         curve = new CurveBezier();
+        cube = new Cube();
+        solids = List.of(axisX, axisY, axisZ, arrow, curve, cube);
 
         initListeners();
         drawScene();
@@ -124,13 +123,13 @@ public class Controller3D {
         arrow.setModel(new Mat4RotX(Math.toRadians(25)));
         arrow.setModel(new Mat4RotY(Math.toRadians(25)));
         arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
-        //arrow.setModel(new Mat4Transl(0, 0, 0.5));
 
-        renderer.render(arrow);
-        renderer.render(curve);
-        renderer.render(axisX);
-        renderer.render(axisY);
-        renderer.render(axisZ);
+        cube.setColor(0x0000ff);
+        cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
+
+        for (Solid solid : solids) {
+            renderer.render(solid);
+        }
 
         panel.repaint();
     }

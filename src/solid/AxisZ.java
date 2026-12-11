@@ -9,6 +9,8 @@ public class AxisZ extends Solid {
 
         ib.add(0);
         ib.add(1);
+
+        setColor(0x0000ff);
     }
 
 }

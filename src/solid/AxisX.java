@@ -9,6 +9,8 @@ public class AxisX extends Solid {
 
         ib.add(0);
         ib.add(1);
+
+        setColor(0xff0000);
     }
 
 }

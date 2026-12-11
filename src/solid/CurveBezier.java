@@ -27,7 +27,7 @@ public class CurveBezier extends Solid {
             vb.add(cubic.compute(t));
         }
 
-        for (int i = 0; i < vb.size(); i++) {
+        for (int i = 0; i < vb.size() - 1; i++) {
             addIndices(i, i + 1);
         }
     }

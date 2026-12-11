@@ -10,6 +10,7 @@ import java.util.List;
 public abstract class Solid {
     protected List<Point3D> vb =  new ArrayList<>();
     protected List<Integer> ib =  new ArrayList<>();
+    protected int color = 0xffffff;
 
     protected Mat4 model = new Mat4Identity();
 
@@ -21,8 +22,12 @@ public abstract class Solid {
         return ib;
     }
 
-    protected void addIndices(Integer... i) {
-       // ib.addAll(i);
+    protected void addIndices(Integer... indices) {
+        ib.addAll(List.of(indices));
+    }
+
+    protected void addVertices(Point3D... vertices) {
+        vb.addAll(List.of(vertices));
     }
 
     public Mat4 getModel() {
@@ -31,6 +36,14 @@ public abstract class Solid {
 
     public void setModel(Mat4 model) {
         this.model = model;
+    }
+
+    public int getColor() {
+        return color;
+    }
+
+    public void setColor(int color) {
+        this.color = color;
     }
 }
 

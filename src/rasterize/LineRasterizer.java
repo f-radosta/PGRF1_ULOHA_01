@@ -10,9 +10,8 @@ public abstract class LineRasterizer {
         this.raster = raster;
     }
 
-    public void rasterize(int x1, int y1, int x2, int y2) {
-        System.out.println("===== rasterize předek =====");
-    }
-
-    public void rasterize(Point2D startPoint, Point2D endPoint) {}
+    public abstract void rasterize(int x1, int y1, int x2, int y2);
+    public abstract void rasterize(int x1, int y1, int x2, int y2, int color);
+    public abstract void rasterize(Point2D startPoint, Point2D endPoint);
+    public abstract void rasterize(Point2D startPoint, Point2D endPoint, int color);
 }
