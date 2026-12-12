@@ -33,6 +33,8 @@ public class Controller3D {
     private Solid gizmoX, gizmoY, gizmoZ;
     private JSlider tx, ty, tz, rx, ry, rz, scale;
     private JCheckBox perspectiveBox;
+    private double angle = 0;
+    private Mat4 torusPose = new Mat4Transl(-1, 1, 0); // kvuli animaci
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -56,6 +58,12 @@ public class Controller3D {
         initControls();
         initListeners();
         drawScene();
+
+        new Timer(10, e -> {
+            angle = (angle + 0.001) % (2 * Math.PI);
+            torus.setModel(new Mat4RotZ(angle).mul(torusPose));
+            drawScene();
+        }).start();
     }
 
     private void initListeners() {
@@ -294,6 +302,9 @@ public class Controller3D {
                         Math.toRadians(rz.getValue())))
                 .mul(new Mat4Transl(c.getX(), c.getY(), c.getZ()))
                 .mul(new Mat4Transl(tx.getValue() / 100.0, ty.getValue() / 100.0, tz.getValue() / 100.0)));
+        if (active == torus) {
+            torusPose = active.getModel();
+        }
     }
 
 }
