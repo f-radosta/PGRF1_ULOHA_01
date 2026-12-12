@@ -25,7 +25,8 @@ public class Controller3D {
     private boolean perspective = true;
     private int lastX = 0, lastY = 0;
     private double mouseSensitivity = 0.005;
-    private Solid axisX, axisY, axisZ, arrow, curve, cube, kuzel, torus;
+    private Solid axisX, axisY, axisZ, arrow, cube, kuzel, torus;
+    private Curve bezierCurve, fergusonCurve, coonsCurve;
     private List<Solid> solids;
     private List<Solid> axisLines;
     private int activeSolidIndex = 0;
@@ -51,22 +52,6 @@ public class Controller3D {
         renderer.setView(camera.getViewMatrix());
 
         setProjection();
-
-        // Solids
-        axisX = new AxisX();
-        axisY = new AxisY();
-        axisZ = new AxisZ();
-        arrow = new Arrow();
-        curve = new CurveBezier();
-        cube = new Cube();
-        kuzel = new Kuzel();
-        torus = new Torus();
-        axisLines = List.of(axisX, axisY, axisZ);
-        solids = List.of(arrow, curve, cube, kuzel, torus);
-        gizmoX = new AxisX();
-        gizmoY = new AxisY();
-        gizmoZ = new AxisZ();
-
         initScene();
         initControls();
         initListeners();
@@ -166,10 +151,46 @@ public class Controller3D {
     }
 
     private void initScene() {
+        axisX = new AxisX();
+        axisY = new AxisY();
+        axisZ = new AxisZ();
+        arrow = new Arrow();
+        cube = new Cube();
+        kuzel = new Kuzel();
+        torus = new Torus();
+
+        Point3D start = new Point3D(0, 0, 0);
+        Point3D end = new Point3D(1, 1, 1);
+        bezierCurve = new Curve(Cubic.BEZIER,
+                start,
+                new Point3D(1.2, -0.4, 0.2),
+                new Point3D(-0.2, 1.3, 0.6),
+                end);
+        fergusonCurve = new Curve(Cubic.FERGUSON,
+                start,
+                end,
+                new Point3D(1.5, -0.5, 0),
+                new Point3D(0, 1.2, -0.4));
+        coonsCurve = new Curve(Cubic.COONS,
+                new Point3D(-4.8, 0, -1.2),
+                new Point3D(1.2, -0.3, 0.2),
+                new Point3D(0, 1.2, 0.4),
+                new Point3D(4.8, 1.5, 4.2));
+
+        Mat4 onCube = new Mat4Transl(0.5, 0.5, 0.5);
+        cube.setModel(onCube);
+        bezierCurve.setModel(onCube);
+        fergusonCurve.setModel(onCube);
+        coonsCurve.setModel(onCube);
         arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
-        cube.setModel(new Mat4Transl(0.5, 0.5, 0.5));
         kuzel.setModel(new Mat4Transl(0, 0, 0.5));
         torus.setModel(new Mat4Transl(-1, 1, 0));
+
+        axisLines = List.of(axisX, axisY, axisZ);
+        solids = List.of(arrow, bezierCurve, fergusonCurve, coonsCurve, cube, kuzel, torus);
+        gizmoX = new AxisX();
+        gizmoY = new AxisY();
+        gizmoZ = new AxisZ();
     }
 
     private void setProjection() {
@@ -217,6 +238,7 @@ public class Controller3D {
         ry = addSlider(controls, "Rotace Y", -180, 180, 0);
         rz = addSlider(controls, "Rotace Z", -180, 180, 0);
         scale = addSlider(controls, "Scale", 10, 300, 100);
+        JSlider precision = addSlider(controls, "Presnost krivky", 4, 100, 100);
 
         perspectiveBox = new JCheckBox("Perspektiva", perspective);
         perspectiveBox.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -230,6 +252,13 @@ public class Controller3D {
         for (JSlider slider : List.of(tx, ty, tz, rx, ry, rz, scale)) {
             slider.addChangeListener(listener);
         }
+        precision.addChangeListener(e -> {
+            int segments = precision.getValue();
+            bezierCurve.setSegments(segments);
+            fergusonCurve.setSegments(segments);
+            coonsCurve.setSegments(segments);
+            drawScene();
+        });
         perspectiveBox.addItemListener(e -> {
             perspective = perspectiveBox.isSelected();
             setProjection();
