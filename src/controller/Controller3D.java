@@ -25,7 +25,7 @@ public class Controller3D {
     private boolean perspective = true;
     private int lastX = 0, lastY = 0;
     private double mouseSensitivity = 0.005;
-    private Solid axisX, axisY, axisZ, arrow, cube, kuzel, torus, helicoid;
+    private Solid axisX, axisY, axisZ, arrow, cube, kuzel, torus, patch;
     private Curve bezierCurve, fergusonCurve, coonsCurve;
     private List<Solid> solids;
     private List<Solid> axisLines;
@@ -166,7 +166,7 @@ public class Controller3D {
         cube = new Cube();
         kuzel = new Kuzel();
         torus = new Torus();
-        helicoid = new Helicoid();
+        patch = new BicubicPatch();
 
         Point3D start = new Point3D(0, 0, 0);
         Point3D end = new Point3D(1, 1, 1);
@@ -194,10 +194,10 @@ public class Controller3D {
         arrow.setModel(new Mat4RotZ(Math.toRadians(25)));
         kuzel.setModel(new Mat4Transl(0, 0, 0.5));
         torus.setModel(new Mat4Transl(-1, 1, 0));
-        helicoid.setModel(new Mat4Transl(2, -1, 0));
+        patch.setModel(new Mat4Transl(2, -1, 0));
 
         axisLines = List.of(axisX, axisY, axisZ);
-        solids = List.of(arrow, bezierCurve, fergusonCurve, coonsCurve, cube, kuzel, torus, helicoid);
+        solids = List.of(arrow, bezierCurve, fergusonCurve, coonsCurve, cube, kuzel, torus, patch);
         gizmoX = new AxisX();
         gizmoY = new AxisY();
         gizmoZ = new AxisZ();
